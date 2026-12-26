@@ -1,4 +1,4 @@
-name: Build Fadhakkir v2.1 APK
+name: Build Fadhakkir v2.5 APK
 
 on:
   push:
@@ -42,13 +42,13 @@ jobs:
       - name: Prepare Release APK Artifact
         run: |
           mkdir -p release-output
-          cp app/build/outputs/apk/release/app-release.apk release-output/Fadhakkir-v2.1-release.apk
+          cp app/build/outputs/apk/release/app-release.apk release-output/Fadhakkir-v2.5-release.apk
           ls -lh release-output/
 
-      - name: Upload Fadhakkir v2.1 APK
+      - name: Upload Fadhakkir v2.5 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Fadhakkir-v2.1-APK
-          path: release-output/Fadhakkir-v2.1-release.apk
+          name: Fadhakkir-v2.5-APK
+          path: release-output/Fadhakkir-v2.5-release.apk
           if-no-files-found: error
           retention-days: 30
