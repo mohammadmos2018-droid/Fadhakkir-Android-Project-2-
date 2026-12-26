@@ -1,4 +1,0 @@
--keep class com.fadhakkir.app.** { *; }
--keep class * extends android.appwidget.AppWidgetProvider { *; }
--keep class * extends android.content.BroadcastReceiver { *; }
--dontwarn androidx.datastore.**
