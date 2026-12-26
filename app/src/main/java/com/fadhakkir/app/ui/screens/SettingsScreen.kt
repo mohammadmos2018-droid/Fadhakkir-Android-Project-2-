@@ -64,7 +64,7 @@ fun SettingsScreen(
     onUpdateHijriOffset: (Int) -> Unit,
     onUpdateThemeMode: (AppThemeMode) -> Unit
 ) {
-    val periodicPresets = listOf(15, 30, 60, 120, 180)
+    val periodicPresets = listOf(1, 2, 5, 10, 15, 30, 60, 120, 180)
 
     LazyColumn(
         modifier = Modifier
@@ -167,6 +167,8 @@ fun SettingsScreen(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(periodicPresets) { mins ->
                             val lbl = when (mins) {
+                                1 -> "كل دقيقة"
+                                2 -> "كل دقيقتين"
                                 60 -> "كل ساعة"
                                 120 -> "كل ساعتين"
                                 180 -> "كل ٣ ساعات"
