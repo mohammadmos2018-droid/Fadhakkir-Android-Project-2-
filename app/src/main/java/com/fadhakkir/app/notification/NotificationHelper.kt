@@ -91,11 +91,11 @@ object NotificationHelper {
     ): String {
         val prefix = if (isCustom) "fadhakkir_custom" else "fadhakkir_general"
         if (silent || (!vibration && !sound)) {
-            return "${prefix}_silent_v22"
+            return "${prefix}_silent_v23"
         }
         val vibPart = if (vibration) "vib1" else "vib0"
-        val sndPart = if (sound) "snd_${natureSound.key}" else "snd0"
-        return "${prefix}_${vibPart}_${sndPart}_v22"
+        val sndPart = if (sound) "snd_${natureSound.key}" else "snd_silent"
+        return "${prefix}_${vibPart}_${sndPart}_v23"
     }
 
     private fun ensureChannel(
@@ -123,10 +123,10 @@ object NotificationHelper {
             }
         }
 
-        val importance = when {
-            effectiveSilent -> NotificationManager.IMPORTANCE_LOW
-            isCustom -> NotificationManager.IMPORTANCE_HIGH
-            else -> NotificationManager.IMPORTANCE_DEFAULT
+        val importance = if (effectiveSilent) {
+            NotificationManager.IMPORTANCE_LOW
+        } else {
+            NotificationManager.IMPORTANCE_HIGH
         }
 
         val channel = NotificationChannel(channelId, channelName, importance).apply {
@@ -139,16 +139,14 @@ object NotificationHelper {
                 setSound(null, null)
                 enableVibration(false)
             } else {
-                if (sound) {
-                    val soundUri = Uri.parse("android.resource://${context.packageName}/${natureSound.rawResId}")
-                    val attrs = AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                    setSound(soundUri, attrs)
-                } else {
-                    setSound(null, null)
-                }
+                val resId = if (sound) natureSound.rawResId else R.raw.nature_silent
+                val soundUri = Uri.parse("android.resource://${context.packageName}/$resId")
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                setSound(soundUri, attrs)
+
                 enableVibration(vibration)
                 if (vibration) {
                     vibrationPattern = if (isCustom) {
@@ -196,7 +194,7 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-       val builder = NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification_dhikr)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -210,12 +208,9 @@ object NotificationHelper {
         } else {
             builder.setPriority(NotificationCompat.PRIORITY_HIGH)
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                if (sound) {
-                    val soundUri = Uri.parse("android.resource://${context.packageName}/${natureSound.rawResId}")
-                    builder.setSound(soundUri)
-                } else {
-                    builder.setSound(null)
-                }
+                val resId = if (sound) natureSound.rawResId else R.raw.nature_silent
+                val soundUri = Uri.parse("android.resource://${context.packageName}/$resId")
+                builder.setSound(soundUri)
                 if (vibration) {
                     builder.setVibrate(
                         if (isCustom) longArrayOf(0, 140, 90, 180) else longArrayOf(0, 160)
