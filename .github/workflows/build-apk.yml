@@ -24,6 +24,12 @@ jobs:
           mkdir -p app/src/main/assets/fonts
           curl -fsSL -o app/src/main/assets/fonts/cairo_regular.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/static/Cairo-Regular.ttf" || rm -f app/src/main/assets/fonts/cairo_regular.ttf
           curl -fsSL -o app/src/main/assets/fonts/cairo_bold.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/static/Cairo-Bold.ttf" || rm -f app/src/main/assets/fonts/cairo_bold.ttf
+          ls -lh app/src/main/assets/fonts/
+
+      - name: Generate silent WAV for heads-up vibration channels
+        run: |
+          mkdir -p app/src/main/res/raw
+          python3 -c "import wave; w=wave.open('app/src/main/res/raw/nature_silent.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b'\x00\x00'*800); w.close()"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -37,6 +43,7 @@ jobs:
         run: |
           mkdir -p release-output
           cp app/build/outputs/apk/release/app-release.apk release-output/Fadhakkir-v2.1-release.apk
+          ls -lh release-output/
 
       - name: Upload Fadhakkir v2.1 APK
         uses: actions/upload-artifact@v4
