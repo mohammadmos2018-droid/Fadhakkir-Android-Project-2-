@@ -91,11 +91,11 @@ object NotificationHelper {
     ): String {
         val prefix = if (isCustom) "fadhakkir_custom" else "fadhakkir_general"
         if (silent || (!vibration && !sound)) {
-            return "${prefix}_silent_v21"
+            return "${prefix}_silent_v22"
         }
         val vibPart = if (vibration) "vib1" else "vib0"
         val sndPart = if (sound) "snd_${natureSound.key}" else "snd0"
-        return "${prefix}_${vibPart}_${sndPart}_v21"
+        return "${prefix}_${vibPart}_${sndPart}_v22"
     }
 
     private fun ensureChannel(
@@ -196,9 +196,8 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builder = NotificationCompat.Builder(context, channelId)
+       val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification_dhikr)
-            .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pi)
@@ -209,9 +208,7 @@ object NotificationHelper {
             builder.setSilent(true)
             builder.setPriority(NotificationCompat.PRIORITY_LOW)
         } else {
-            builder.setPriority(
-                if (isCustom) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT
-            )
+            builder.setPriority(NotificationCompat.PRIORITY_HIGH)
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
                 if (sound) {
                     val soundUri = Uri.parse("android.resource://${context.packageName}/${natureSound.rawResId}")
