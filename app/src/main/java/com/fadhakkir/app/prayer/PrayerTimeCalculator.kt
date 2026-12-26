@@ -154,6 +154,12 @@ object PrayerTimeCalculator {
         }
     }
 
+    fun getUpcomingPrayers(settings: AppSettings, nowMillis: Long = System.currentTimeMillis()): List<PrayerEntry> {
+        val today = Calendar.getInstance().apply { timeInMillis = nowMillis }
+        val tomorrow = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }
+        return buildPrayerEntries(today, settings) + buildPrayerEntries(tomorrow, settings)
+    }
+
     fun calculateSchedule(settings: AppSettings, nowMillis: Long = System.currentTimeMillis()): DayPrayerSchedule {
         val today = Calendar.getInstance().apply { timeInMillis = nowMillis }
         val todayEntries = buildPrayerEntries(today, settings)

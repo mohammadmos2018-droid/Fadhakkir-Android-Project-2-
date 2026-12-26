@@ -44,7 +44,7 @@ object OneTimeLocationProvider {
     @SuppressLint("MissingPermission")
     suspend fun fetchSingleLocation(context: Context): Result<ResolvedLocation> {
         if (!hasLocationPermission(context)) {
-            return Result.failure(SecurityException("يرجى السماح بإذن الموقع لمرة واحدة لتحديد أقرب مواقيت صلاة"))
+            return Result.failure(SecurityException("يرجى السماح بإذن الموقع لتحديد أقرب مواقيت صلاة"))
         }
 
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
@@ -61,9 +61,20 @@ object OneTimeLocationProvider {
             return Result.failure(IllegalStateException("يرجى تفعيل خدمة الموقع (GPS) لحظيًا ثم المحاولة مرة أخرى"))
         }
 
-        val preferredProvider = if (netEnabled) LocationManager.NETWORK_PROVIDER else LocationManager.GPS_PROVIDER
-        val freshLocation: Location? = withTimeoutOrNull(9000L) {
+        val hasFused = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            runCatching { lm.allProviders.contains(LocationManager.FUSED_PROVIDER) }.getOrDefault(false)
+        val preferredProvider = when {
+            hasFused -> LocationManager.FUSED_PROVIDER
+            netEnabled -> LocationManager.NETWORK_PROVIDER
+            else -> LocationManager.GPS_PROVIDER
+        }
+        val freshLocation: Location? = withTimeoutOrNull(10000L) {
             requestOneFix(context, lm, preferredProvider)
+                ?: if (netEnabled && preferredProvider != LocationManager.NETWORK_PROVIDER) {
+                    requestOneFix(context, lm, LocationManager.NETWORK_PROVIDER)
+                } else {
+                    null
+                }
                 ?: if (gpsEnabled && preferredProvider != LocationManager.GPS_PROVIDER) {
                     requestOneFix(context, lm, LocationManager.GPS_PROVIDER)
                 } else {
@@ -149,7 +160,7 @@ object OneTimeLocationProvider {
                         ?: addr.subAdminArea
                         ?: addr.adminArea
                         ?: "موقعي الجغرافي"
-                    val country = addr.countryName ?: "تحديد لمرة واحدة"
+                    val country = addr.countryName ?: "موقعي الجغرافي"
                     return@withContext ResolvedLocation(city, country, lat, lon)
                 }
             }

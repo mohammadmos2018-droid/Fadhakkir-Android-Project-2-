@@ -59,7 +59,7 @@ fun AdhkarScreen() {
         when (selectedCategory) {
             DhikrCategory.MORNING -> AdhkarData.morningAdhkar
             DhikrCategory.EVENING -> AdhkarData.eveningAdhkar
-            DhikrCategory.OCCASIONS -> AdhkarData.occasionAdhkar
+            DhikrCategory.SLEEP -> AdhkarData.sleepAdhkar
         }
     }
 
@@ -94,9 +94,11 @@ fun AdhkarScreen() {
                             text = when (cat) {
                                 DhikrCategory.MORNING -> "الصباح"
                                 DhikrCategory.EVENING -> "المساء"
-                                DhikrCategory.OCCASIONS -> "المناسبات"
+                                DhikrCategory.SLEEP -> "النوم"
                             },
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
                         )
                     },
                     modifier = Modifier.weight(1f)

@@ -12,8 +12,8 @@ android {
         applicationId = "com.fadhakkir.app.v2"
         minSdk = 24
         targetSdk = 35
-        versionCode = 21
-        versionName = "2.1.0"
+        versionCode = 25
+        versionName = "2.5.0"
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")

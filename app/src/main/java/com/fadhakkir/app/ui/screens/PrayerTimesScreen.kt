@@ -114,7 +114,7 @@ fun PrayerTimesScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (settings.isGpsOneTimeLocation) "الموقع الجغرافي (لمرة واحدة)" else "المدينة المختارة",
+                                text = if (settings.isGpsOneTimeLocation) "الموقع الجغرافي" else "المدينة المختارة",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFBBD7C9)
                             )

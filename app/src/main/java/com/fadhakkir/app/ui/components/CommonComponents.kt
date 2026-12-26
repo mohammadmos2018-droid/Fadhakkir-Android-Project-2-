@@ -282,7 +282,7 @@ fun CityAndLocationBottomSheet(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "اختر موقعك الجغرافي لمرة واحدة أو اختر مدينتك من القائمة",
+                text = "استخدم موقعك الجغرافي الحالي أو اختر مدينتك من القائمة",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -332,7 +332,7 @@ fun CityAndLocationBottomSheet(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isLocating) "جارٍ التقاط موقعك الحالي لمرة واحدة..." else "موقعي الجغرافي الحالي (لمرة واحدة)",
+                            text = if (isLocating) "جارٍ تحديد موقعك الجغرافي..." else "موقعي الجغرافي الحالي",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = Color.White
                         )

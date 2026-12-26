@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessAlarm
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Remove
@@ -51,6 +52,7 @@ fun SettingsScreen(
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
     onPinWidgetClick: () -> Unit,
+    onUpdatePrayerAlerts: (Boolean) -> Unit,
     onUpdateGeneralNotifications: (
         enabled: Boolean,
         intervalMinutes: Int,
@@ -130,6 +132,52 @@ fun SettingsScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AccessAlarm,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "تنبيهات أوقات الصلاة",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "تذكير قبل الأذان بـ ٥ دقائق وإشعار عند دخول وقت الأذان تلقائيًا",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = settings.prayerAlertsEnabled,
+                        onCheckedChange = onUpdatePrayerAlerts
+                    )
+                }
+            }
+        }
+
+        item {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -143,7 +191,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "إشعارات الأذكار الدورية، أذكار الصباح والمساء، وتذكيرات الجمعة وعرفة",
+                                text = "إشعارات الأذكار الدورية، الصلاة على النبي ﷺ فقط يوم الجمعة، وتذكيرات عرفة والعيد",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -295,7 +343,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = if (hasExactAlarmPermission) "مفعل — تعمل التذكيرات في موعدها بالثانية" else "ضروري لعمل التذكيرات كل دقيقة أو بانتظام في الخلفية",
+                                text = if (hasExactAlarmPermission) "مفعل — تعمل التذكيرات وتنبيهات الأذان في موعدها بالثانية" else "ضروري لعمل تنبيهات الأذان والتذكيرات بانتظام في الخلفية",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -405,13 +453,13 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "تطبيق فَذَكِّر — الإصدار ٢.١",
+                        text = "تطبيق فَذَكِّر — الإصدار ٢.٥",
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.secondary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "مرجعية الأذكار: السنة النبوية الصحيحة (الدرر السنية). يعمل التطبيق محليًا ويدعم هواتف 32 بت و64 بت معًا، مع أداة الشاشة الرئيسية وتحديد الموقع لمرة واحدة وأصوات طبيعية هادئة.",
+                        text = "مرجعية الأذكار: السنة النبوية الصحيحة (الدرر السنية). يعمل التطبيق محليًا ويدعم هواتف 32 بت و64 بت معًا، مع أداة الشاشة الرئيسية وتنبيهات الأذان وأصوات طبيعية هادئة.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

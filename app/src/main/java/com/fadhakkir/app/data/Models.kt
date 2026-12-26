@@ -119,7 +119,7 @@ data class DhikrItem(
 enum class DhikrCategory(val labelAr: String) {
     MORNING("أذكار الصباح"),
     EVENING("أذكار المساء"),
-    OCCASIONS("الأذكار الدورية والمناسبات")
+    SLEEP("أذكار النوم")
 }
 
 data class AppSettings(
@@ -140,6 +140,9 @@ data class AppSettings(
 
     val hijriDayOffset: Int = 0,
     val themeMode: AppThemeMode = AppThemeMode.DARK,
+
+    // تنبيهات الصلاة (قبل الأذان بـ 5 دقائق وعند الأذان)
+    val prayerAlertsEnabled: Boolean = true,
 
     // التذكير الدوري العام (تلقائياً: الاهتزاز مفعل والصوت مطفأ)
     val periodicEnabled: Boolean = true,

@@ -123,7 +123,7 @@ private fun FadhakkirRoot() {
         onDispose { NatureSoundPlayer.stop() }
     }
 
-    fun executeOneTimeLocationFetch() {
+    fun executeLocationFetch() {
         scope.launch {
             isLocating = true
             val res = OneTimeLocationProvider.fetchSingleLocation(context)
@@ -135,9 +135,10 @@ private fun FadhakkirRoot() {
                     latitude = loc.latitude,
                     longitude = loc.longitude
                 )
+                AlarmScheduler.rescheduleAll(context, repo.getSettingsSync())
                 PrayerWidgetProvider.updateAllWidgets(context)
                 showCitySheet = false
-                snackbarHostState.showSnackbar("تم تحديد موقعك (${loc.cityName}) لمرة واحدة وتحديث المواقيت")
+                snackbarHostState.showSnackbar("تم تحديد موقعك (${loc.cityName}) وتحديث المواقيت")
             }.onFailure { err ->
                 snackbarHostState.showSnackbar(err.message ?: "تعذر تحديد الموقع الجغرافي حاليًا")
             }
@@ -150,7 +151,7 @@ private fun FadhakkirRoot() {
         val granted = result[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
             result[Manifest.permission.ACCESS_FINE_LOCATION] == true
         if (granted) {
-            executeOneTimeLocationFetch()
+            executeLocationFetch()
         } else {
             scope.launch {
                 snackbarHostState.showSnackbar("لم يتم منح إذن الموقع؛ يمكنك اختيار مدينتك يدويًا من القائمة")
@@ -163,7 +164,7 @@ private fun FadhakkirRoot() {
     ) { granted ->
         hasNotifPerm = granted
         if (!granted) {
-            scope.launch { snackbarHostState.showSnackbar("يرجى تفعيل إذن الإشعارات لتصلك تذكيرات الأذكار") }
+            scope.launch { snackbarHostState.showSnackbar("يرجى تفعيل إذن الإشعارات لتصلك تذكيرات الأذكار والأذان") }
         }
     }
 
@@ -171,6 +172,7 @@ private fun FadhakkirRoot() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotifPerm) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        AlarmScheduler.rescheduleAll(context, repo.getSettingsSync())
         PrayerWidgetProvider.updateAllWidgets(context)
     }
 
@@ -236,7 +238,6 @@ private fun FadhakkirRoot() {
                             schedule = schedule,
                             hijriDate = hijriDate,
                             onOpenCityPicker = { showCitySheet = true },
-                            onPinWidgetClick = { triggerPinWidget() },
                             onOpenCustomTab = { selectedTab = NavTab.CUSTOM.ordinal }
                         )
 
@@ -249,12 +250,14 @@ private fun FadhakkirRoot() {
                             onOffsetChange = { type, delta ->
                                 scope.launch {
                                     repo.updatePrayerOffset(type, delta)
+                                    AlarmScheduler.rescheduleAll(context, repo.getSettingsSync())
                                     PrayerWidgetProvider.updateAllWidgets(context)
                                 }
                             },
                             onResetOffsets = {
                                 scope.launch {
                                     repo.resetAllPrayerOffsets()
+                                    AlarmScheduler.rescheduleAll(context, repo.getSettingsSync())
                                     PrayerWidgetProvider.updateAllWidgets(context)
                                     snackbarHostState.showSnackbar("تم تصفير جميع الإزاحات اليدوية")
                                 }
@@ -322,6 +325,16 @@ private fun FadhakkirRoot() {
                                 }
                             },
                             onPinWidgetClick = { triggerPinWidget() },
+                            onUpdatePrayerAlerts = { enabled ->
+                                scope.launch {
+                                    repo.updatePrayerAlertsEnabled(enabled)
+                                    AlarmScheduler.rescheduleAll(context, repo.getSettingsSync())
+                                    snackbarHostState.showSnackbar(
+                                        if (enabled) "تم تفعيل تنبيهات الصلاة (قبل الأذان بـ ٥ دقائق وعند الأذان)"
+                                        else "تم إيقاف تنبيهات أوقات الصلاة"
+                                    )
+                                }
+                            },
                             onUpdateGeneralNotifications = { en, mins, vib, snd, silent, nature ->
                                 scope.launch {
                                     repo.updateGeneralNotifications(en, mins, vib, snd, silent, nature)
@@ -330,12 +343,13 @@ private fun FadhakkirRoot() {
                             },
                             onPreviewSound = { sound -> NatureSoundPlayer.playPreview(context, sound) },
                             onTestGeneralNotification = {
+                                val (title, body) = AdhkarData.pickPeriodicNotification(hijriDate)
                                 NotificationHelper.showDhikrNotification(
                                     context = context,
                                     settings = settings,
                                     isCustom = false,
-                                    title = "فَذَكِّر — تذكير بذكر الله",
-                                    body = AdhkarData.periodicPool.random()
+                                    title = title,
+                                    body = body
                                 )
                                 scope.launch {
                                     snackbarHostState.showSnackbar("تم إرسال إشعار دوري تجريبي حسب إعداداتك")
@@ -362,7 +376,7 @@ private fun FadhakkirRoot() {
                     isLocating = isLocating,
                     onRequestOneTimeLocation = {
                         if (OneTimeLocationProvider.hasLocationPermission(context)) {
-                            executeOneTimeLocationFetch()
+                            executeLocationFetch()
                         } else {
                             locationPermissionLauncher.launch(
                                 arrayOf(
@@ -375,6 +389,7 @@ private fun FadhakkirRoot() {
                     onSelectCity = { city ->
                         scope.launch {
                             repo.selectCity(city)
+                            AlarmScheduler.rescheduleAll(context, repo.getSettingsSync())
                             PrayerWidgetProvider.updateAllWidgets(context)
                             showCitySheet = false
                             snackbarHostState.showSnackbar("تم تغيير المدينة إلى ${city.nameAr}")

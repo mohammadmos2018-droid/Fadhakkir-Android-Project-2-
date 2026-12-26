@@ -18,6 +18,7 @@ object HijriCalendarHelper {
     data class HijriDate(
         val dayName: String,
         val day: Int,
+        val month: Int,
         val monthName: String,
         val year: Int
     ) {
@@ -34,13 +35,14 @@ object HijriCalendarHelper {
 
         val jd = gregorianToJd(gYear, gMonth, gDay)
         val (hYear, hMonth, hDay) = jdToHijri(jd)
-        val safeMonth = (hMonth - 1).coerceIn(0, 11)
+        val safeMonthIndex = (hMonth - 1).coerceIn(0, 11)
         val safeDow = dayOfWeek.coerceIn(0, 6)
 
         return HijriDate(
             dayName = arabicDays[safeDow],
             day = hDay,
-            monthName = hijriMonths[safeMonth],
+            month = safeMonthIndex + 1,
+            monthName = hijriMonths[safeMonthIndex],
             year = hYear
         )
     }

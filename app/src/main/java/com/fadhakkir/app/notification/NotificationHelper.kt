@@ -61,6 +61,8 @@ object NotificationHelper {
 
     private const val GENERAL_NOTIF_ID = 2101
     private const val CUSTOM_NOTIF_ID = 2102
+    const val PRAYER_BEFORE_NOTIF_ID = 2103
+    const val PRAYER_TIME_NOTIF_ID = 2104
 
     fun ensureDefaultChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -114,7 +116,7 @@ object NotificationHelper {
 
         val effectiveSilent = silent || (!vibration && !sound)
         val channelName = buildString {
-            append(if (isCustom) "الذكر المخصص" else "الأذكار الدورية")
+            append(if (isCustom) "الذكر المخصص" else "الأذكار وتنبيهات الصلاة")
             when {
                 effectiveSilent -> append(" (صامت بدون مؤثرات)")
                 sound && vibration -> append(" (${natureSound.titleAr} + اهتزاز)")
@@ -133,7 +135,7 @@ object NotificationHelper {
             description = if (isCustom) {
                 "إشعارات الذكر المخصص بأصوات طبيعية هادئة أو اهتزاز أو وضع صامت"
             } else {
-                "إشعارات الأذكار الدورية والمناسبات"
+                "إشعارات الأذكار الدورية والمناسبات وتنبيهات أوقات الصلاة"
             }
             if (effectiveSilent) {
                 setSound(null, null)
@@ -167,7 +169,8 @@ object NotificationHelper {
         settings: AppSettings,
         isCustom: Boolean,
         title: String,
-        body: String
+        body: String,
+        notificationId: Int = if (isCustom) CUSTOM_NOTIF_ID else GENERAL_NOTIF_ID
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
@@ -189,13 +192,14 @@ object NotificationHelper {
         }
         val pi = PendingIntent.getActivity(
             context,
-            if (isCustom) 202 else 201,
+            notificationId,
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification_dhikr)
+            .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pi)
@@ -223,7 +227,7 @@ object NotificationHelper {
 
         try {
             NotificationManagerCompat.from(context).notify(
-                if (isCustom) CUSTOM_NOTIF_ID else GENERAL_NOTIF_ID,
+                notificationId,
                 builder.build()
             )
         } catch (_: SecurityException) {

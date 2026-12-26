@@ -38,6 +38,7 @@ class SettingsRepository(private val context: Context) {
 
         val HIJRI_OFFSET = intPreferencesKey("hijri_offset")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val PRAYER_ALERTS_ENABLED = booleanPreferencesKey("prayer_alerts_enabled")
 
         val PERIODIC_ENABLED = booleanPreferencesKey("periodic_enabled")
         val PERIODIC_INTERVAL = intPreferencesKey("periodic_interval")
@@ -75,6 +76,7 @@ class SettingsRepository(private val context: Context) {
 
             hijriDayOffset = p[Keys.HIJRI_OFFSET] ?: 0,
             themeMode = AppThemeMode.fromKey(p[Keys.THEME_MODE]),
+            prayerAlertsEnabled = p[Keys.PRAYER_ALERTS_ENABLED] ?: true,
 
             periodicEnabled = p[Keys.PERIODIC_ENABLED] ?: true,
             periodicIntervalMinutes = p[Keys.PERIODIC_INTERVAL] ?: 60,
@@ -114,6 +116,7 @@ class SettingsRepository(private val context: Context) {
             ishaOffset = sp.getInt("isha_offset", 0),
             hijriDayOffset = sp.getInt("hijri_offset", 0),
             themeMode = AppThemeMode.fromKey(sp.getString("theme_mode", "dark")),
+            prayerAlertsEnabled = sp.getBoolean("prayer_alerts_enabled", true),
             periodicEnabled = sp.getBoolean("periodic_enabled", true),
             periodicIntervalMinutes = sp.getInt("periodic_interval", 60),
             generalVibrationEnabled = sp.getBoolean("general_vibration", true),
@@ -148,6 +151,7 @@ class SettingsRepository(private val context: Context) {
             .putInt("isha_offset", s.ishaOffset)
             .putInt("hijri_offset", s.hijriDayOffset)
             .putString("theme_mode", s.themeMode.key)
+            .putBoolean("prayer_alerts_enabled", s.prayerAlertsEnabled)
             .putBoolean("periodic_enabled", s.periodicEnabled)
             .putInt("periodic_interval", s.periodicIntervalMinutes)
             .putBoolean("general_vibration", s.generalVibrationEnabled)
@@ -267,6 +271,11 @@ class SettingsRepository(private val context: Context) {
     suspend fun updateThemeMode(mode: AppThemeMode) {
         context.dataStore.edit { it[Keys.THEME_MODE] = mode.key }
         mirrorToSyncPrefs(getSettingsSync().copy(themeMode = mode))
+    }
+
+    suspend fun updatePrayerAlertsEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.PRAYER_ALERTS_ENABLED] = enabled }
+        mirrorToSyncPrefs(getSettingsSync().copy(prayerAlertsEnabled = enabled))
     }
 
     suspend fun updateGeneralNotifications(
