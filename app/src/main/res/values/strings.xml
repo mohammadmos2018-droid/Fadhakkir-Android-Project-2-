@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فَذَكِّر</string>
+    <string name="widget_name">فَذَكِّر — الصلاة القادمة</string>
+    <string name="widget_description">بطاقة مصغرة تعرض التاريخ الهجري والمدينة والصلاة القادمة والوقت المتبقي للأذان</string>
+</resources>
